@@ -1,24 +1,34 @@
-import {
-  canSkip,
-  createOptions,
-  updateAddon,
-  updateTestApp,
-} from './steps/run-generate/index.js';
-import type { CodemodOptions } from './types/run-generate.js';
+import { mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 
-export function runGenerate(codemodOptions: CodemodOptions): void {
-  const options = createOptions(codemodOptions);
+import { resolveOptions } from './config.js';
+import { displayFiles, fileStat, planFiles, validatePaths } from './plan.js';
+import type { CommandOptions, CommandResult } from './types.js';
 
-  if (canSkip(options)) {
-    console.log(
-      `🚫 Skipped creating ${options.entity.name}, because it already exists.`,
-    );
+export async function runGenerate(command: CommandOptions): Promise<CommandResult> {
+  const options = await resolveOptions(command);
+  const files = planFiles(options);
+  validatePaths(files);
+  const destinations = displayFiles(files);
+  const javascriptSiblings = destinations
+    .filter((file) => file.endsWith('.ts'))
+    .map((file) => file.slice(0, -3) + '.js');
+  const conflicts = [...destinations, ...javascriptSiblings].filter(fileStat);
+  if (conflicts.length) throw new Error('Refusing to overwrite existing files:\n' + conflicts.join('\n'));
 
-    return;
+  const result = { dryRun: options.dryRun, files: destinations };
+  if (options.dryRun) return result;
+
+  const created: string[] = [];
+  try {
+    for (const file of files) {
+      mkdirSync(dirname(file.path), { recursive: true });
+      writeFileSync(file.path, file.content, { flag: 'wx' });
+      created.push(file.path);
+    }
+  } catch (error) {
+    for (const file of created.reverse()) unlinkSync(file);
+    throw error;
   }
-
-  updateAddon(options);
-  updateTestApp(options);
-
-  console.log(`✅ Created ${options.entity.name} and its test file.`);
+  return result;
 }

@@ -1,11 +1,8 @@
 {
-  "extends": "@shared-configs/typescript/node",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "declaration": false,
-    "outDir": "dist",
-    "rootDir": ".",
-    "types": ["@types/node", "@types/yargs"]
-  },
-  "include": ["bin", "src"],
-  "exclude": ["src/blueprints"]
+    "noEmit": false,
+    "declaration": true,
+    "outDir": "dist"
+  }
 }

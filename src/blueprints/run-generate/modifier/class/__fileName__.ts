@@ -1,16 +1,14 @@
-import type { NamedArgs, PositionalArgs } from 'ember-modifier';
 import Modifier from 'ember-modifier';
 
-interface <%= options.entity.pascalizedName %>Signature {
-  Args: {
-    Named: {};
-    Positional: [];
-  };
-  Element: Element;
+export interface <%= options.entity.pascalizedName %>Signature {
+  Element: HTMLElement;
+  Args: { Named: Record<string, never>; Positional: [] };
 }
 
 export default class <%= options.entity.pascalizedName %>Modifier extends Modifier<<%= options.entity.pascalizedName %>Signature> {
-  modify(element: Element /*, positional: PositionalArgs<<%= options.entity.pascalizedName %>Signature>, named: NamedArgs<<%= options.entity.pascalizedName %>Signature> */) {
-    console.log(element);
-  }
+  modify(
+    _element: <%= options.entity.pascalizedName %>Signature['Element'],
+    _positional: <%= options.entity.pascalizedName %>Signature['Args']['Positional'],
+    _named: <%= options.entity.pascalizedName %>Signature['Args']['Named']
+  ): void {}
 }

@@ -1,15 +1,12 @@
 import { modifier } from 'ember-modifier';
 
-interface <%= options.entity.pascalizedName %>Signature {
-  Args: {
-    Named: {};
-    Positional: [];
-  };
-  Element: Element;
+export interface <%= options.entity.pascalizedName %>Signature {
+  Element: HTMLElement;
+  Args: { Named: Record<string, never>; Positional: [] };
 }
 
-export default modifier<<%= options.entity.pascalizedName %>Signature>(
-  function <%= options.entity.camelizedName %>(element /*, positional, named*/) {
-    console.log(element);
-  },
-);
+export default modifier(function <%= options.entity.camelizedName %>(
+  _element: <%= options.entity.pascalizedName %>Signature['Element'],
+  _positional: <%= options.entity.pascalizedName %>Signature['Args']['Positional'],
+  _named: <%= options.entity.pascalizedName %>Signature['Args']['Named']
+): void {});

@@ -1,22 +1,12 @@
-import baseConfiguration from '@shared-configs/eslint-config-node/typescript';
+import { buildConfiguration } from '@upfluence/w-conf/eslint';
 
-export default [
-  ...baseConfiguration,
+export default buildConfiguration(
   {
-    ignores: [
-      'dist/',
-      'dist-for-testing/',
-      'node_modules/',
-      'src/blueprints/',
-      'tests/fixtures/',
-      'tmp/',
-      '.*/',
-    ],
+    ignores: ['node_modules/', 'dist/', 'tmp/', 'src/blueprints/'],
+    nodeFiles: ['**/*.{js,mjs,ts}']
   },
   {
-    files: ['update-blueprints.mjs'],
-    rules: {
-      'n/hashbang': 'off',
-    },
-  },
-];
+    files: ['**/*.{mjs,ts}'],
+    languageOptions: { sourceType: 'module' }
+  }
+);

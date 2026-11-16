@@ -1,15 +1,12 @@
 import Helper from '@ember/component/helper';
 
-interface <%= options.entity.pascalizedName %>Signature {
-  Args: {
-    Named: {};
-    Positional: [string];
-  };
+export interface <%= options.entity.pascalizedName %>Signature {
+  Args: { Named: Record<string, never>; Positional: [string] };
   Return: string;
 }
 
 export default class <%= options.entity.pascalizedName %>Helper extends Helper<<%= options.entity.pascalizedName %>Signature> {
-  compute(positional: <%= options.entity.pascalizedName %>Signature['Args']['Positional'] /*, named: <%= options.entity.pascalizedName %>Signature['Args']['Named']*/): <%= options.entity.pascalizedName %>Signature['Return'] {
-    return positional[0];
+  compute([value]: <%= options.entity.pascalizedName %>Signature['Args']['Positional']): string {
+    return value;
   }
 }

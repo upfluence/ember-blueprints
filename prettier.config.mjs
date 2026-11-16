@@ -1,1 +1,1 @@
-export { default } from '@shared-configs/prettier/node';
+export { default } from '@upfluence/w-conf/prettier';

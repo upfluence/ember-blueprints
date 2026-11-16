@@ -1,11 +1,14 @@
 {
-  "extends": "@shared-configs/typescript/node",
   "compilerOptions": {
-    "declaration": false,
-    "outDir": "dist-for-testing",
-    "rootDir": ".",
-    "types": ["@types/node", "@types/yargs"]
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"],
+    "rootDir": "."
   },
-  "include": ["bin", "src", "tests"],
-  "exclude": ["src/blueprints", "tests/fixtures"]
+  "include": ["bin/**/*.ts", "src/**/*.ts"],
+  "exclude": ["src/blueprints", "node_modules", "dist"]
 }

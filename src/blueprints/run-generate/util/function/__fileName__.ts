@@ -1,1 +1,3 @@
-export function <%= options.entity.camelizedName %>(): void {}
+export function <%= options.entity.camelizedName %>(value: string): string {
+  return value;
+}

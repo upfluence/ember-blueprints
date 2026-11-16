@@ -1,147 +1,153 @@
-# blueprints-v2-addon
+# @upfluence/ember-blueprints
 
-_Blueprints for v2 addons_
+Shared generators for Ember v2 addons. Components use adjacent TypeScript and Handlebars files; rendering tests use `hbs`. Helpers, modifiers, services, and utilities are included.
 
-1. [Features](#features)
-1. [Usage](#usage)
-    - [Install blueprints](#install-blueprints)
-    - [Create addon](#create-addon)
-    - [Create entity](#create-entity)
-    - [Remove entity](#remove-entity)  
-    - [Update blueprints](#update-blueprints)
-1. [Compatibility](#compatibility)
-1. [License](#license)
+This is an Upfluence adaptation of [Isaac Lee's blueprints-v2-addon](https://github.com/ijlee2/blueprints-v2-addon-output), built on the community's `@codemod-utils` template and naming utilities. Upstream history and MIT attribution are preserved.
 
+## Requirements
 
-## Features
+- Node 22.13+ or Node 24 and later; pnpm 10.
+- An existing Ember v2 addon and a separate Ember CLI test-app package.
+- Generated code targets Ember 3.28-compatible declarations and `ember-modifier` 3.
+- Rendering tests expect the test app's existing QUnit, `ember-qunit`, `@ember/test-helpers`, `ember-cli-htmlbars`, and resolver setup. Stories expect the existing Ember Storybook setup.
 
-Standardize how you write v2 addons:
+The generator's Node requirement does not change the supported Ember versions of generated addons.
 
-- Run `new` to create a v2 addon
-- Run `generate` to create source and test files
-- Run `destroy` to remove source and test files
-- Blueprints available for components, helpers, modifiers, services, and utilities
-- Tailor addon blueprints to your needs
+## Install and configure
 
+Add `@upfluence/ember-blueprints` to `onlyBuiltDependencies` in your `pnpm-workspace.yaml` so pnpm can build the CLI during Git installation. Set `GITHUB_TOKEN` to a token with access to the Upfluence development dependencies on GitHub Packages. Then install from the branch at your workspace root:
 
-## Usage
+```sh
+pnpm add -Dw 'git+https://github.com/upfluence/ember-blueprints.git#pn/generators-support'
+```
 
-### Install blueprints
+Keep the resulting lockfile entry for reproducible installs. Run `pnpm -w update @upfluence/ember-blueprints` to pick up a newer commit on the branch.
 
-Install `blueprints-v2-addon` as a development dependency in these locations:
+Add `ember-blueprints.config.mjs` at the workspace root:
 
-<details>
+```js
+export default {
+  addonRoot: 'packages/my-addon',
+  testAppRoot: 'packages/test-app',
+  stories: true
+};
+```
 
-<summary>Workspace root</summary>
+Paths are relative to this configuration file. Both paths must name existing packages; the addon must declare `ember-addon.version: 2`. The CLI searches for the nearest configuration upwards from the current directory, or accepts `--config path/to/config.mjs`. Stories default to disabled.
 
-```json5
-/* package.json */
+Add these scripts to the root package:
+
+```json
 {
   "scripts": {
-    "addon": "blueprints-v2-addon"
-  },
-  "devDependencies": {
-    "blueprints-v2-addon": "workspace:*"
+    "generate": "ember-blueprints generate",
+    "destroy": "ember-blueprints destroy"
   }
 }
 ```
 
-</details>
+Then run:
 
-<details>
+```sh
+pnpm generate component o-s-s/my-component
+pnpm generate helper format-something
+pnpm generate modifier track-something
+pnpm generate service something
+pnpm generate util something
+pnpm destroy component o-s-s/my-component
+```
 
-<summary>V2 addon in <code>packages</code></summary>
+From another workspace package, use `pnpm -w generate ...` to invoke the root script. Entity names are kebab-case with optional slash-separated namespaces. Acronyms such as `o-s-s` become `OSS` in angle-bracket invocations.
 
-Note, the `new` command will automatically update `package.json`.
+Helpers and modifiers default to class-based blueprints. Pass `--blueprint function` for a functional variant. Functional helpers retain the Ember `helper()` wrapper; functional modifiers use the API supported by `ember-modifier` 3. Components always use Glimmer classes and paired `.ts`/`.hbs` files. Services use classes, and utilities export named functions.
 
-```json5
-/* Example: packages/ui/form/package.json */
+The aliases `g` and `d` are available on the executable, e.g. `pnpm exec ember-blueprints g helper format-something`.
+
+## Files and conventions
+
+A component named `o-s-s/my-component` generates:
+
+```text
+packages/my-addon/src/components/o-s-s/my-component.ts
+packages/my-addon/src/components/o-s-s/my-component.hbs
+packages/my-addon/src/components/o-s-s/my-component.stories.js  # when enabled
+packages/test-app/tests/integration/components/o-s-s/my-component-test.ts
+```
+
+Helpers and modifiers generate a `.ts` implementation and an integration test. Services include a service-registry declaration and a unit test. Utilities generate a named TypeScript function and a unit test. Service and utility tests import through the addon's public package paths.
+
+No CSS modules, stylesheet imports, or LESS changes are generated. Existing stylesheet conventions stay under the addon's control.
+
+Generation validates all destinations and refuses existing files before writing, including JavaScript siblings of planned TypeScript files. Both commands reject invalid names and symlinked destinations. Destruction removes only the known implementation, template, test, and component story paths. Destruction also finds a component's story if stories have since been disabled. Empty directories may remain after destruction.
+
+Use `--dry-run` on either command to preview the exact paths. It performs validation, including conflict checks, without creating, modifying, or removing files or directories.
+
+## One-time Rollup setup
+
+Rollup owns the public module and resolver-registration policy. Generators never edit `package.json`, Rollup configuration, barrel files, or template registries.
+
+Use wildcard module exports and type mappings, preserving any explicit special exports your addon already needs:
+
+```json
 {
-  "scripts": {
-    "addon": "blueprints-v2-addon --test-app-location '../../../test-app'"
+  "exports": {
+    "./*": {
+      "types": "./declarations/*.d.ts",
+      "default": "./dist/*.js"
+    }
   },
-  "devDependencies": {
-    "blueprints-v2-addon": "workspace:*"
+  "typesVersions": {
+    "*": {
+      "*": ["declarations/*"]
+    }
   }
 }
 ```
 
-</details>
+Do not add a root `"."` export unless the package actually builds a root entrypoint. Retain explicit exports for styles, CommonJS utilities, test-support aliases, and other special entrypoints where applicable.
 
-> [!NOTE]
->
-> From the workspace root, please run `pnpm build; pnpm install` so that the blueprints are available.
+Configure Rollup patterns to cover the intended generated modules. With `@embroider/addon-dev`, a typical setup includes:
 
-
-### Create addon
-
-From the workspace root, run the `new` command to create a package in `packages`. The package will be added to `docs-app` and `test-app`.
-
-```sh
-pnpm addon new <name> [options]
-
-# Example: Create the addon `ui-form`
-pnpm addon new ui-form
-
-# Example: Specify the location for a scoped package
-pnpm addon new @my-org-ui/form --location ui/form
+```js
+const plugins = [
+  addon.publicEntrypoints(['**/*.js', '**/*.ts'], {
+    exclude: ['**/*.stories.*']
+  }),
+  addon.appReexports(['components/**/*.js', 'helpers/**/*.js', 'modifiers/**/*.js', 'services/**/*.js'])
+];
 ```
 
+Adjust those patterns, exclusions, and named re-export rules to your addon's public API. No `app-reexports.json` file is required. Addons using explicit export entries must perform their one-time conversion to wildcards themselves; this tool deliberately leaves existing package metadata untouched.
 
-### Create entity
+When stories are enabled, exclude `src/**/*.stories.*` from declaration generation as well as Rollup entrypoints. Configure Storybook to discover the colocated stories. Stories use resolver names, so the test app must consume the built addon's app re-exports.
 
-From the addon root, run the `generate` command to create the source code and its test file.
+The future Rollup-generated Glint registry is separate work. This package does not create, update, or infer template registries.
 
-```sh
-pnpm addon generate <component|helper|modifier|service|util> <name> [options]
-
-# Example: Create a component
-pnpm addon generate component ui/form/input
-
-# Example: Use alias
-pnpm addon g component ui/form/textarea
-```
-
-There may be more than 1 blueprint available. You can pass `--blueprint` to select the right one.
+## Develop and verify
 
 ```sh
-# Example: Create a <template> tag component
-pnpm addon g component ui/form/select --blueprint glimmer
+pnpm install --frozen-lockfile
+pnpm build
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm verify:package
 ```
 
-For more information, pass `--help`.
+Build before running the generator tests. Tests use temporary fixture workspaces and cover all entity variants, metadata preservation, namespaces, conflicts, dry runs, path validation, and generation/removal round trips. Representative implementations are typechecked with Ember 3.28-compatible DefinitelyTyped declarations; generated Handlebars is parsed with Ember 3.28's template compiler.
 
+Package verification creates and installs a tarball in an isolated temporary consumer. It runs the installed executable for all variants, resolves its public declarations, and checks wildcard JavaScript/type imports against a packed fixture addon. It does not run any existing addon's application suite.
 
-### Remove entity
+CI uses `upfluence/actions/setup-js@master`, `vars.NODE_VERSION`, and `vars.PNPM_VERSION`. Ensure the configured Node version meets this package's engines requirement and that `PAT_TOKEN` can install the shared Upfluence development configuration. The workflow checks the package; it does not publish.
 
-From the addon root, run the `destroy` command to remove the source code and its test file.
+## Upstream maintenance
 
-```sh
-pnpm addon destroy <component|helper|modifier|service|util> <name> 
+The adaptation starts from upstream commit `8ca27147b1a0f2e210c8e7b8eb80d660e7bfb4e7`. Keep `origin` pointing at `upfluence/ember-blueprints` and `upstream` at `ijlee2/blueprints-v2-addon-output`.
 
-# Example: Remove a component
-pnpm addon destroy component ui/form/input
+Review and merge upstream changes selectively. This fork intentionally replaces the generated workspace-only configuration, template-tag and CSS-module templates, metadata mutators, and addon-creation command. The upstream regeneration scripts have been removed so updates do not overwrite those choices.
 
-# Example: Use alias
-pnpm addon d component ui/form/textarea
-```
-
-
-### Update blueprints
-
-Get the latest blueprints from [`create-v2-addon-repo`](https://github.com/ijlee2/create-v2-addon-repo). The versions available for `--to` can be found at [`blueprints-v2-addon-output`](https://github.com/ijlee2/blueprints-v2-addon-output/releases).
-
-```sh
-# From this package root
-pnpm update-blueprints --to 0.5.0
-```
-
-
-## Compatibility
-
-- Node.js v22 or above
-
+The branch is the distribution channel for the shared generator.
 
 ## License
 
-This project is licensed under the [MIT License](./LICENSE.md).
+MIT, retaining Isaac J. Lee's upstream attribution. See [LICENSE.md](LICENSE.md).

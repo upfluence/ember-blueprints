@@ -1,20 +1,13 @@
-import type { Registry as Services } from '@ember/service';
-import type { TestContext as BaseTestContext } from '@ember/test-helpers';
+import { setupTest } from 'ember-qunit';
 import { module, test } from 'qunit';
-import { setupTest } from '<%= options.testApp.name %>/tests/helpers';
 
-interface TestContext extends BaseTestContext {
-  service: Services['<%= options.entity.name %>'];
-}
+import type <%= options.entity.pascalizedName %>Service from '<%= options.addon.name %>/services/<%= options.entity.name %>';
 
 module('Unit | Service | <%= options.entity.name %>', function (hooks) {
   setupTest(hooks);
 
-  hooks.beforeEach(function (this: TestContext) {
-    this.service = this.owner.lookup('service:<%= options.entity.name %>');
-  });
-
-  test('it exists', function (this: TestContext, assert) {
-    assert.ok(this.service);
+  test('it exists', function (assert) {
+    const service = this.owner.lookup('service:<%= options.entity.name %>') as <%= options.entity.pascalizedName %>Service;
+    assert.ok(service);
   });
 });

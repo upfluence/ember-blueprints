@@ -1,24 +1,14 @@
-import {
-  canSkip,
-  createOptions,
-  updateAddon,
-  updateTestApp,
-} from './steps/run-destroy/index.js';
-import type { CodemodOptions } from './types/run-destroy.js';
+import { unlinkSync } from 'node:fs';
 
-export function runDestroy(codemodOptions: CodemodOptions): void {
-  const options = createOptions(codemodOptions);
+import { resolveOptions } from './config.js';
+import { displayFiles, fileStat, planFiles, validatePaths } from './plan.js';
+import type { CommandOptions, CommandResult } from './types.js';
 
-  if (canSkip(options)) {
-    console.log(
-      `🚫 Skipped removing ${options.entity.name}, because it was already removed.`,
-    );
-
-    return;
-  }
-
-  updateAddon(options);
-  updateTestApp(options);
-
-  console.log(`✅ Removed ${options.entity.name} and its test file.`);
+export async function runDestroy(command: CommandOptions): Promise<CommandResult> {
+  const options = await resolveOptions(command);
+  const planned = planFiles(options, true);
+  validatePaths(planned);
+  const files = planned.filter((file) => fileStat(file.path));
+  if (!options.dryRun) for (const file of files) unlinkSync(file.path);
+  return { dryRun: options.dryRun, files: displayFiles(files) };
 }

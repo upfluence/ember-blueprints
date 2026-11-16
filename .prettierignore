@@ -1,13 +1,5 @@
-# compiled output
 /dist/
-/dist-for-testing/
+/node_modules/
 /tmp/
- 
-# misc
 /src/blueprints/
-/tests/fixtures/
-!.*
-.*/
-README.md
-
-# specific to this package
+/pnpm-lock.yaml

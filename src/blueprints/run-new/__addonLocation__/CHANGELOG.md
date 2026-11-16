@@ -1,1 +1,0 @@
-# <%= options.addon.name %>
