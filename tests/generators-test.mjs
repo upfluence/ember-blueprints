@@ -51,10 +51,12 @@ for (const type of types) {
 test('stories are opt-in, colocated, and use the acronym-aware resolver name', async (t) => {
   const f = fixture(t, { stories: true });
   const result = await runGenerate({ ...f, type: 'component', name: 'o-s-s/layout/new-card' });
-  const story = join(f.addonRoot, 'src/components/o-s-s/layout/new-card.stories.js');
+  const story = join(f.addonRoot, 'src/components/o-s-s/layout/new-card.stories.gts');
   assert.equal(result.files.length, 4);
   assert.match(readFileSync(story, 'utf8'), /OSS::Layout::NewCard/);
   assert.match(readFileSync(story, 'utf8'), /ember-cli-htmlbars/);
+  assert.match(readFileSync(story, 'utf8'), /import OSSLayoutNewCard from '\.\/new-card\.ts';/);
+  assert.match(readFileSync(story, 'utf8'), /component: OSSLayoutNewCard,/);
   await runDestroy({ ...f, type: 'component', name: 'o-s-s/layout/new-card' });
   assert.ok(!existsSync(story));
 });
@@ -79,7 +81,7 @@ for (const conflict of ['source', 'test', 'story', 'javascriptSource', 'javascri
     const paths = {
       source: join(f.addonRoot, 'src/components/nested/example.ts'),
       test: join(f.testAppRoot, 'tests/integration/components/nested/example-test.ts'),
-      story: join(f.addonRoot, 'src/components/nested/example.stories.js'),
+      story: join(f.addonRoot, 'src/components/nested/example.stories.gts'),
       javascriptSource: join(f.addonRoot, 'src/components/nested/example.js'),
       javascriptTest: join(f.testAppRoot, 'tests/integration/components/nested/example-test.js')
     };

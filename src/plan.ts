@@ -33,7 +33,7 @@ export function planFiles(options: ResolvedOptions, destroy = false): PlannedFil
   ]) {
     for (const template of templates(directory)) {
       const templatePath = relative(directory, template);
-      if (templatePath.endsWith('.stories.js') && !options.stories && !destroy) continue;
+      if (templatePath.endsWith('.stories.gts') && !options.stories && !destroy) continue;
       files.push({
         root,
         path: resolve(root, templatePath.replace('__fileName__', destination)),
