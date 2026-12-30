@@ -70,11 +70,13 @@ A component named `o-s-s/my-component` generates:
 ```text
 packages/my-addon/src/components/o-s-s/my-component.ts
 packages/my-addon/src/components/o-s-s/my-component.hbs
-packages/my-addon/src/components/o-s-s/my-component.stories.js  # when enabled
+packages/my-addon/src/components/o-s-s/my-component.stories.gts  # when enabled
 packages/test-app/tests/integration/components/o-s-s/my-component-test.ts
 ```
 
 Helpers and modifiers generate a `.ts` implementation and an integration test. Services include a service-registry declaration and a unit test. Utilities generate a named TypeScript function and a unit test. Service and utility tests import through the addon's public package paths.
+
+Stories are `.stories.gts` files whose `component` is the class itself, imported with its extension. Storybook reads the args from its TypeScript signature that way; otherwise it finds none, without any error.
 
 No CSS modules, stylesheet imports, or LESS changes are generated. Existing stylesheet conventions stay under the addon's control.
 
@@ -119,7 +121,7 @@ const plugins = [
 
 Adjust those patterns, exclusions, and named re-export rules to your addon's public API. No `app-reexports.json` file is required. Addons using explicit export entries must perform their one-time conversion to wildcards themselves; this tool deliberately leaves existing package metadata untouched.
 
-When stories are enabled, exclude `src/**/*.stories.*` from declaration generation as well as Rollup entrypoints. Configure Storybook to discover the colocated stories. Stories use resolver names, so the test app must consume the built addon's app re-exports.
+When stories are enabled, exclude `src/**/*.stories.*` from declaration generation as well as Rollup entrypoints. Configure Storybook to discover the colocated stories. Story templates use resolver names, so the test app must consume the built addon's app re-exports.
 
 The future Rollup-generated Glint registry is separate work. This package does not create, update, or infer template registries.
 

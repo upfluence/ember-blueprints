@@ -23,6 +23,7 @@ export interface ResolvedOptions {
     type: EntityType;
     name: string;
     blueprint: Blueprint;
+    fileName: string;
     camelizedName: string;
     doubleColonizedName: string;
     pascalizedName: string;

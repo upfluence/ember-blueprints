@@ -1,6 +1,6 @@
 import { camelize, doubleColonize, pascalize } from '@codemod-utils/ember';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { dirname, isAbsolute, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import type { Blueprint, CommandOptions, Config, ResolvedOptions } from './types.js';
@@ -81,6 +81,7 @@ export async function resolveOptions(options: CommandOptions): Promise<ResolvedO
       type: options.type,
       name: options.name,
       blueprint,
+      fileName: basename(options.name),
       camelizedName: camelize(options.name),
       doubleColonizedName: doubleColonize(options.name),
       pascalizedName: pascalize(options.name)
